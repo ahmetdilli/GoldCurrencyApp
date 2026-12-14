@@ -1,0 +1,25 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: goldcurrency-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: GoldCurrencyDb
+      POSTGRES_USER: goldcurrency
+      POSTGRES_PASSWORD: GoldCurrency_Dev_2026!
+
+    ports:
+      - "5433:5432"                # postgresql calisacagi port
+
+    volumes:
+      - goldcurrency_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U goldcurrency -d GoldCurrencyDb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  goldcurrency_data:

@@ -59,7 +59,7 @@ namespace GoldCurrencyApp.API.Services
                 .ToList()
             };
 
-            _memoryCache.Set(CacheKey, result, TimeSpan.FromSeconds(30));
+            _memoryCache.Set(CacheKey, result, TimeSpan.FromSeconds(3));
 
             return result ?? throw new Exception("Failed to retrieve market data.");
         }
