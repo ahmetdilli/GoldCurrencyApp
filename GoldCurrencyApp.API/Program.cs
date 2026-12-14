@@ -16,18 +16,6 @@ builder.Services.AddHostedService<PriceHistoryBackgroundService>();
 
 builder.Services.AddHttpClient("MarketClient");
 
-var connectionString =
-    builder.Configuration.GetConnectionString("NpSqlServer");
-
-var connectionBuilder =
-    new Npgsql.NpgsqlConnectionStringBuilder(connectionString);
-
-Console.WriteLine("DATABASE DIAGNOSTIC");
-Console.WriteLine($"Host: {connectionBuilder.Host}");
-Console.WriteLine($"Port: {connectionBuilder.Port}");
-Console.WriteLine($"Database: {connectionBuilder.Database}");
-Console.WriteLine($"Username: {connectionBuilder.Username}");
-
 builder.Services.AddDbContext<GoldCurrencyApp.API.Data.ApplicationDbContext>(options =>
 {
     options.UseNpgsql(builder.Configuration.GetConnectionString("NpSqlServer"));
