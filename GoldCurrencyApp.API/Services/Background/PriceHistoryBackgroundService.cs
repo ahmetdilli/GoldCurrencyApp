@@ -11,8 +11,7 @@ namespace GoldCurrencyApp.API.Services.Background
         private readonly ILogger<PriceHistoryBackgroundService> _logger;
 
         // İlk aşamada 5 dakikada bir kayıt.
-        private static readonly TimeSpan Interval =
-            TimeSpan.FromMinutes(5);
+        private static readonly TimeSpan Interval = TimeSpan.FromMinutes(5);
 
         public PriceHistoryBackgroundService(IServiceScopeFactory scopeFactory, ILogger<PriceHistoryBackgroundService> logger)
         {
@@ -21,8 +20,7 @@ namespace GoldCurrencyApp.API.Services.Background
         }
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            _logger.LogInformation(
-               "Price History Background Service started.");
+            _logger.LogInformation("Price History Background Service started.");
 
             while (!stoppingToken.IsCancellationRequested)
             {
@@ -37,9 +35,7 @@ namespace GoldCurrencyApp.API.Services.Background
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(
-                        ex,
-                        "Price history collection failed.");
+                    _logger.LogError(ex, "Price history collection failed.");
                 }
 
                 try
@@ -53,20 +49,18 @@ namespace GoldCurrencyApp.API.Services.Background
                 }
             }
 
-            _logger.LogInformation(
-                "Price History Background Service stopped.");
+            _logger.LogInformation("Price History Background Service stopped.");
         }
 
-        private async Task CollectPricesAsync(
-            CancellationToken cancellationToken)
+        private async Task CollectPricesAsync(CancellationToken cancellationToken)
         {
             using var scope = _scopeFactory.CreateScope();
 
-            var marketService = scope.ServiceProvider
+            var marketService = scope.ServiceProvider   // Uygulama ilk ayağa kalktığında Servisler henüz hazır değil o sebeple serviceprovider ile inject ediyoruz
                 .GetRequiredService<IMarketService>();
 
             var dbContext = scope.ServiceProvider
-                .GetRequiredService<ApplicationDbContext>();
+                .GetRequiredService<ApplicationDbContext>(); // DBContext single olduğu ve henüz hazır olmadığı için serviceprovider ile inject ediyoruz
 
             var marketData = await marketService.GetMarketDataAsync(cancellationToken);
 
@@ -76,8 +70,7 @@ namespace GoldCurrencyApp.API.Services.Background
 
             if (prices.Count == 0)
             {
-                _logger.LogWarning(
-                    "No market prices received. Skipping database save.");
+                _logger.LogWarning("No market prices received. Skipping database save.");
 
                 return;
             }
@@ -96,9 +89,7 @@ namespace GoldCurrencyApp.API.Services.Background
                     Source = marketData.SourceName
                 }).ToList();
 
-            await dbContext.PriceHistories.AddRangeAsync(
-                historyRecords,
-                cancellationToken);
+            await dbContext.PriceHistories.AddRangeAsync(historyRecords, cancellationToken);
 
             await dbContext.SaveChangesAsync(cancellationToken);
 

@@ -11,7 +11,6 @@ namespace GoldCurrencyApp.API.Services
             _httpClient = httpClientFactory.CreateClient("ExternalMarketClient");
         }
 
-
         public async Task<MarketResponse> GetRatesAsync(CancellationToken cancellationToken)
         {
             var response = await _httpClient.GetFromJsonAsync<MarketResponse>
